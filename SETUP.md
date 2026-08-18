@@ -46,8 +46,8 @@ reinstall with the PATH box ticked.
 on the repo → **Download ZIP** → unzip it. Or, if you have git:
 
 ```bash
-git clone https://github.com/<owner>/jobhunt.git
-cd jobhunt
+git clone https://github.com/surajit20107/job-hunt.git
+cd job-hunt
 ```
 
 **If you want it to email you automatically every morning** (this is the whole

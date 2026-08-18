@@ -56,7 +56,7 @@ Keep HTTP separate from parsing — each ATS gets a pure
 `parse_x(slug, company, body) -> list[Job]` function that takes already-decoded
 JSON. That's what makes offline testing possible.
 
-    jobhunt/
+    job-hunt/
       fetch.py       Job dataclass, strip_html, 3 parsers, fetch_all
       prefilter.py   title include/exclude regex, location, max_age_days
       llm.py         provider-agnostic screen() + draft() + build_profile()

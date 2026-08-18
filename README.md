@@ -23,7 +23,7 @@ read the digest, edit the cover note, and press submit yourself.
 ## Run it in 30 seconds, no API key
 
 ```bash
-git clone <your-repo> && cd jobhunt
+git clone https://github.com/surajit20107/job-hunt.git && cd job-hunt
 python -m venv .venv && .venv/Scripts/activate      # Windows
 # python -m venv .venv && source .venv/bin/activate # macOS/Linux
 pip install -r requirements.txt
@@ -198,7 +198,7 @@ normal password stops working once 2FA is on.
 ## Layout
 
 ```
-jobhunt/
+job-hunt/
   fetch.py       Job dataclass, strip_html, 3 pure parsers, fetch_all
   prefilter.py   title/location/freshness gate — no LLM, no cost
   providers.py   the swappable provider interface + 5 backends
