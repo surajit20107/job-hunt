@@ -1,72 +1,176 @@
 # jobhunt configuration. Everything tunable lives here — no editing Python.
 #
 # Tune `filters` first. It is deterministic, free, and it is what keeps the
-# LLM bill small: roughly 2000 raw postings -> 40 candidates before a single
-# token is spent.
+# LLM bill small.
 
 filters:
-  # Title regexes, matched case-insensitively against the job title only.
-  # A title must match at least one include AND zero excludes.
+  # ---------------------------------------------------------------------------
+  # JOB TITLE FILTER
+  # ---------------------------------------------------------------------------
   #
-  # Gotcha: "sde" as a bare regex does NOT match "Software Development
-  # Engineer" — different words entirely. Use \bsde\b for the acronym and
-  # list the spelled-out variants separately, as below.
+  # Your target profile:
+  #   - Full Stack Developer
+  #   - Software Engineer
+  #   - Frontend / React / Next.js Developer
+  #   - Backend / Node.js Developer
+  #   - JavaScript / TypeScript Developer
+  #   - Web Developer
+  #   - AI Integration / AI Application Developer
+  #
+  # Junior / entry-level / 0-2 year roles are intentionally allowed.
+  #
   include_titles:
-    - '\b(software|backend|back-end|server|platform|infrastructure|infra|systems|distributed|cloud)\b.*\bengineer\b'
-    - '\bengineer\b.*\b(backend|back-end|platform|infrastructure|infra|systems|distributed)\b'
+
+    # Full-stack
+    - '\b(full[\s-]?stack|full[\s-]?stack\s+web)\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\b(full[\s-]?stack)\b'
+
+    # Software engineering
+    - '\bsoftware\s+(engineer|developer)\b'
+    - '\bsoftware\s+development\s+engineer\b'
     - '\bsde\b'
     - '\bsde\s*-?\s*(i{1,3}|[123])\b'
-    - 'software development engineer'
-    - 'software engineer'
-    - 'site reliability engineer'
-    - '\bsre\b'
-    - 'member of technical staff'
-    # systems / networking track — matches your DPDK, packet-processing and
-    # kernel background. Drop these if you widen away from low-level work.
-    - '\bnetwork(ing)?\s+(software\s+)?engineer\b'
-    - '\b(kernel|embedded|firmware|driver|packet|dataplane|data plane)\b.*\bengineer\b'
-    - '\bengineer\b.*\b(kernel|packet|dataplane|networking|performance)\b'
-    - '\bperformance engineer\b'
-    - '\bsystems engineer\b'
-    - '\bc\+\+\b.*\bengineer\b'
-    - '\bengineer\b.*\bc\+\+\b'
 
-  # Anything matching these is dropped even if an include matched.
+    # Backend
+    - '\b(back[\s-]?end|server[\s-]?side)\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\b(back[\s-]?end|server[\s-]?side)\b'
+    - '\bnode\.?js\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\bnode\.?js\b'
+    - '\bexpress\.?js\b.*\b(developer|engineer)\b'
+    - '\bbackend\s+software\s+engineer\b'
+
+    # Frontend / React / Next.js
+    - '\b(front[\s-]?end|ui|web)\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\b(front[\s-]?end|ui|web)\b'
+    - '\breact(\.js)?\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\breact(\.js)?\b'
+    - '\bnext\.?js\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\bnext\.?js\b'
+    - '\bjavascript\b.*\b(developer|engineer)\b'
+    - '\btypescript\b.*\b(developer|engineer)\b'
+
+    # Generic web development
+    - '\bweb\s+(developer|engineer)\b'
+    - '\bweb\s+application\s+(developer|engineer)\b'
+    - '\bapplication\s+(developer|engineer)\b'
+
+    # AI application / AI integration
+    - '\bai\b.*\b(application|software|full[\s-]?stack|backend|frontend)\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\b(ai|generative\s+ai|genai)\b'
+    - '\bgenerative\s+ai\b.*\b(developer|engineer)\b'
+    - '\bai\s+engineer\b'
+    - '\bgenai\s+engineer\b'
+
+    # API / platform development
+    - '\bapi\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\bapi\b'
+
+    # Cloud / DevOps roles only when they are development-oriented.
+    - '\bcloud\s+(software|application|backend)\s+engineer\b'
+    - '\bdevops\s+(developer|engineer)\b'
+    - '\bsoftware\s+engineer\b.*\bcloud\b'
+
+    # React Native is a target title, but should not dominate the search.
+    - '\breact\s+native\b.*\b(developer|engineer)\b'
+    - '\b(developer|engineer)\b.*\breact\s+native\b'
+
+
+  # ---------------------------------------------------------------------------
+  # EXCLUDED TITLES
+  # ---------------------------------------------------------------------------
+  #
+  # These are roles that don't fit your current junior/full-stack profile.
+  #
   exclude_titles:
-    - '\b(staff|principal|distinguished|fellow|architect)\b'      # too senior for now
-    # "Senior" at 2.5 years is a consistent 3-4 from the screener — dropping it
-    # here is free, dropping it after an LLM call is not. Delete this line once
-    # you are ~4 years in, or if you want to stretch-apply anyway.
-    - '\bsenior\b'
-    - '\b(director|vp|vice president|head of|chief|cto)\b'
-    - '\b(manager|management)\b'
-    - '\b(intern|internship|apprentice|trainee)\b'                # too junior
-    - '\b(sales|account executive|marketing|recruit|support|success)\b'
-    - '\b(frontend|front-end|ios|android|mobile|game|designer)\b' # wrong discipline
-    - '\b(data scientist|machine learning scientist|research scientist)\b'
 
-  # Substrings matched against "<location> <title>", case-insensitive.
-  # Leave empty to accept every location.
+    # Too senior
+    - '\b(staff|principal|distinguished|fellow)\b'
+    - '\b(senior|sr\.?)\b'
+    - '\b(lead|tech\s+lead|team\s+lead)\b'
+    - '\b(architect|solution\s+architect|software\s+architect)\b'
+    - '\b(director|vp|vice\s+president|head\s+of|chief|cto)\b'
+    - '\b(manager|management)\b'
+
+    # Not appropriate for current experience level
+    - '\b(intern|internship|apprentice|trainee)\b'
+
+    # Non-development roles
+    - '\b(sales|account\s+executive|business\s+development)\b'
+    - '\b(marketing|recruit|recruiter|recruitment)\b'
+    - '\b(customer\s+support|technical\s+support|support\s+engineer)\b'
+    - '\b(customer\s+success|success\s+manager)\b'
+    - '\b(qa|quality\s+assurance|test\s+engineer|testing)\b'
+
+    # Data/research roles outside your target profile
+    - '\b(data\s+scientist|machine\s+learning\s+scientist|research\s+scientist)\b'
+    - '\b(data\s+analyst|business\s+analyst)\b'
+    - '\b(data\s+engineer)\b'
+
+    # Specialized engineering outside your stack
+    - '\b(kernel|embedded|firmware|driver|hardware)\b.*\b(engineer|developer)\b'
+    - '\b(network|networking)\b.*\b(engineer|developer)\b'
+    - '\b(c\+\+|rust|golang|java)\b.*\b(engineer|developer)\b'
+
+    # Mobile/game/design roles
+    - '\b(android|ios)\b.*\b(developer|engineer)\b'
+    - '\b(game|unity|unreal)\b.*\b(developer|engineer)\b'
+    - '\b(ui/ux|ux/ui|product\s+designer|designer)\b'
+
+
+  # ---------------------------------------------------------------------------
+  # LOCATION
+  # ---------------------------------------------------------------------------
+  #
+  # Your resume lists Kolkata, India, so India-wide opportunities are relevant.
+  # Remote is also allowed.
+  #
   locations:
+    - india
+    - kolkata
+    - calcutta
     - bangalore
     - bengaluru
-    - india
+    - hyderabad
+    - pune
+    - mumbai
+    - delhi
+    - gurgaon
+    - gurugram
+    - noida
+    - chennai
+    - delhi ncr
 
-  # If true, anything reading as remote passes the location gate.
   allow_remote: true
 
-  # Drop postings older than this. Set to null to disable.
-  # Boards often re-stamp `updated_at`, so this is a soft signal, not a promise.
+
+  # ---------------------------------------------------------------------------
+  # JOB AGE
+  # ---------------------------------------------------------------------------
+
   max_age_days: 30
 
+
 # --- LLM stages -------------------------------------------------------------
-screen_batch_size: 8      # jobs per screening call. Higher = cheaper, sloppier.
-screen_jd_chars: 1400     # JD truncation for screening
-draft_jd_chars: 6000      # JD truncation for drafting
-score_threshold: 7.0      # below this, no draft and no digest slot
-max_per_digest: 5         # hard cap on expensive draft calls per run
+
+# Keep this fairly small because the title/location filters should already
+# remove most irrelevant postings.
+screen_batch_size: 8
+
+# Enough context to identify stack, experience requirements and responsibilities.
+screen_jd_chars: 1800
+
+# More context for the final application/digest generation.
+draft_jd_chars: 6000
+
+# Only reasonably strong matches get an expensive draft call.
+score_threshold: 7.0
+
+# Maximum number of jobs included in the final digest.
+max_per_digest: 5
+
 
 # --- paths ------------------------------------------------------------------
+
 companies_file: companies.yaml
 profile_file: profile.json
 seen_file: seen.json
