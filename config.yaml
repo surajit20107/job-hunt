@@ -163,10 +163,10 @@ screen_jd_chars: 1800
 draft_jd_chars: 6000
 
 # Only reasonably strong matches get an expensive draft call.
-score_threshold: 7.0
+score_threshold: 6.0
 
 # Maximum number of jobs included in the final digest.
-max_per_digest: 5
+max_per_digest: 10
 
 
 # --- paths ------------------------------------------------------------------
